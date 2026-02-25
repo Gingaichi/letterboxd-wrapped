@@ -25,14 +25,18 @@ export default function ResultsPage() {
   };
 
   useEffect(() => {
-    const stored = localStorage.getItem("watchedData");
+    const storedDiary = localStorage.getItem("diaryData");
+    const storedWatchedFallback = !storedDiary ? localStorage.getItem("watchedData") : null;
+
     let filmsCount = 0;
 
-    if (stored) {
-      const watchedData = JSON.parse(stored) as any[];
+    if (storedDiary || storedWatchedFallback) {
+      const raw = JSON.parse(storedDiary ?? storedWatchedFallback!) as any[];
 
-      const films2025 = watchedData.filter((entry) => {
-        const date = parseLetterboxdDate(entry["Date"]); // ✅ use correct header
+      const films2025 = raw.filter((entry) => {
+        const date = parseLetterboxdDate(
+          entry["Date"] ?? entry["Diary Date"] ?? entry["Watched Date"]
+        );
         return date?.getFullYear() === 2025;
       });
 

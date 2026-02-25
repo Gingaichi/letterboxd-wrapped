@@ -81,8 +81,8 @@ export default function TopRatedPage() {
         </div>
       </div>
 
-      {/* Mobile prev/next buttons at bottom */}
-      <div className="sm:hidden absolute bottom-6 inset-x-0 px-4 flex items-center justify-between gap-3">
+      {/* Bottom prev/next buttons (all screen sizes) */}
+      <div className="absolute bottom-6 inset-x-0 px-4 flex items-center justify-between gap-3">
         <Link
           href="/comfort"
           className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-white/20 bg-white/5 text-white px-4 py-3 text-xs font-semibold shadow-[0_8px_20px_rgba(0,0,0,0.5)] active:translate-y-px transition-transform"

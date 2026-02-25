@@ -127,16 +127,22 @@ export default function SummaryTicketPage() {
   useEffect(() => {
     if (typeof window === "undefined") return;
 
-    const stored = window.localStorage.getItem("watchedData");
-    if (!stored) {
+    const storedDiary = window.localStorage.getItem("diaryData");
+    const storedWatchedFallback = !storedDiary
+      ? window.localStorage.getItem("watchedData")
+      : null;
+
+    if (!storedDiary && !storedWatchedFallback) {
       setTotalFilms(null);
       return;
     }
 
     try {
-      const watchedData = JSON.parse(stored) as any[];
-      const films2025 = watchedData.filter((entry) => {
-        const date = parseLetterboxdDate(entry["Date"]);
+      const raw = JSON.parse(storedDiary ?? storedWatchedFallback!) as any[];
+      const films2025 = raw.filter((entry) => {
+        const date = parseLetterboxdDate(
+          entry["Date"] ?? entry["Diary Date"] ?? entry["Watched Date"]
+        );
         return date?.getFullYear() === 2025;
       });
       setTotalFilms(films2025.length);
@@ -150,17 +156,23 @@ export default function SummaryTicketPage() {
       try {
         if (typeof window === "undefined") return;
 
-        const stored = window.localStorage.getItem("watchedData");
-        if (!stored) {
+        const storedDiary = window.localStorage.getItem("diaryData");
+        const storedWatchedFallback = !storedDiary
+          ? window.localStorage.getItem("watchedData")
+          : null;
+
+        if (!storedDiary && !storedWatchedFallback) {
           setCinemaStats(null);
           return;
         }
 
-        const raw = JSON.parse(stored) as any[];
+        const raw = JSON.parse(storedDiary ?? storedWatchedFallback!) as any[];
         const movies2025: WatchedMovie[] = [];
 
         for (const entry of raw) {
-          const date = parseLetterboxdDate(entry["Date"]);
+          const date = parseLetterboxdDate(
+            entry["Date"] ?? entry["Diary Date"] ?? entry["Watched Date"]
+          );
           if (!date || date.getFullYear() !== 2025) continue;
 
           const titleRaw =
