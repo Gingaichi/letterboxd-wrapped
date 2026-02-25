@@ -70,7 +70,7 @@ export default function HomePage() {
             </h2>
 
             <div className="space-y-3 text-sm sm:text-base text-gray-200">
-              <p className="font-semibold text-white">Step 1: Export your data from Letterboxd</p>
+              <p className="font-semibold text-white">Step 1: Open letterboxd in your mobile/desktop browser</p>
 
               <div className="space-y-1">
                 <p className="text-xs sm:text-sm font-semibold text-gray-300">On mobile:</p>
