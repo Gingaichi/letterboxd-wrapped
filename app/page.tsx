@@ -195,20 +195,15 @@ export default function HomePage() {
               <div className="mt-8 border-[3px] border-[#161616] bg-[#f7f1e4] p-4 shadow-[5px_5px_0_#161616] sm:p-6">
                 <h2 className="marker text-2xl">How to export your Letterboxd data</h2>
                 <div className="mt-4 space-y-3 font-mono text-xs leading-relaxed sm:text-sm">
-                  <p className="font-semibold">Open Letterboxd in your mobile or desktop browser.</p>
                   <p>
-                    <span className="font-semibold">On mobile:</span> Settings &gt; Advanced Settings &gt; Export your data. Open the export link in a browser so the file actually downloads.
-                  </p>
-                  <p>
-                    <span className="font-semibold">On desktop:</span> Settings &gt; Data &gt; Export data, then download your export.
+                    <span className="font-semibold">Open letterboxd in browser:</span> Settings &gt; scroll all the way to the bottom, then download your export.
                   </p>
                   <p>Once you have the file, upload it with the button above.</p>
                 </div>
                 <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
                   {[
-                    { src: "/1.jpg", alt: "Letterboxd export step 1", tilt: "-rotate-1" },
-                    { src: "/2.jpg", alt: "Letterboxd export step 2", tilt: "rotate-1" },
-                    { src: "/3.jpg", alt: "Letterboxd export step 3", tilt: "-rotate-2" },
+                    { src: "/1w.jpg", alt: "Letterboxd export step 1", tilt: "-rotate-1" },
+                    { src: "/2w.jpg", alt: "Letterboxd export step 2", tilt: "rotate-1" },
                   ].map((shot) => (
                     <div
                       key={shot.src}
