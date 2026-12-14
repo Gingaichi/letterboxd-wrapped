@@ -2,12 +2,15 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { LetterboxLoader } from "@/components/LetterboxLoader";
 import { RatedFilmsSection } from "@/components/Results/RatedFilmsSection";
-import { useTopAndBottomRatedFilms2025 } from "@/lib/useTopAndBottomRatedFilms2025";
+import { useChapterReady } from "@/lib/chapterReady";
+import { useTopAndBottomRatedFilms2026 } from "@/lib/useTopAndBottomRatedFilms2026";
 
 export default function TopRatedPage() {
   const [isLoaded, setIsLoaded] = useState(false);
-  const { topFilms, bottomFilms } = useTopAndBottomRatedFilms2025();
+  const { topFilms, bottomFilms } = useTopAndBottomRatedFilms2026();
+  useChapterReady("ratings", topFilms !== null && bottomFilms !== null);
 
   useEffect(() => {
     setIsLoaded(true);
@@ -31,7 +34,7 @@ export default function TopRatedPage() {
 
       <div className="hidden sm:flex absolute inset-y-0 right-0 items-center pr-4 sm:pr-6">
         <Link
-          href="/top-rated-2025"
+          href="/top-rated-2026"
           className="group inline-flex items-center justify-center"
         >
           <span className="relative inline-flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-full border border-white/60 bg-white/10 group-hover:bg-white group-hover:text-black transition">
@@ -51,27 +54,14 @@ export default function TopRatedPage() {
           Your Top & Bottom Rated
         </h1>
         <p className="mb-10 text-center text-sm sm:text-base text-gray-300">
-          Your highest and lowest rated from films you watched last year.
+          Your highest and lowest rated from films you watched in 2026.
         </p>
 
-        {(!topFilms || topFilms.length === 0) && (!bottomFilms || bottomFilms.length === 0) && (
-          <p className="text-gray-500 text-sm sm:text-base text-center">
-            Loading...
-          </p>
-        )}
+        {topFilms === null && bottomFilms === null && <LetterboxLoader />}
 
-        {/* Mobile: show top 4 and bottom 4 */}
-        <div className="sm:hidden w-full space-y-8">
-          <RatedFilmsSection
-            title="Highest Rated"
-            films={(topFilms ?? []).slice(0, 4)}
-            variant="top"
-          />
-          <RatedFilmsSection
-            title="Lowest Rated"
-            films={(bottomFilms ?? []).slice(0, 4)}
-            variant="bottom"
-          />
+        <div className="sm:hidden w-full space-y-5">
+          <RatedFilmsSection title="Highest Rated" films={topFilms ?? []} variant="top" row />
+          <RatedFilmsSection title="Lowest Rated" films={bottomFilms ?? []} variant="bottom" row />
         </div>
 
         {/* Desktop/Tablet: show full top & bottom sets */}
@@ -91,7 +81,7 @@ export default function TopRatedPage() {
           <span>Previous</span>
         </Link>
         <Link
-          href="/top-rated-2025"
+          href="/top-rated-2026"
           className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-white text-black px-4 py-3 text-xs font-semibold shadow-[0_10px_30px_rgba(0,0,0,0.7)] active:translate-y-px transition-transform"
         >
           <span>Next</span>

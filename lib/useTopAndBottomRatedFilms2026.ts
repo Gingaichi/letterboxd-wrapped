@@ -19,12 +19,12 @@ const parseLetterboxdDate = (dateStr: string) => {
   return null;
 };
 
-const extractRatedFilmsFor2025 = (ratingsData: any[]): RatedFilm[] => {
+const extractRatedFilmsFor2026 = (ratingsData: any[]): RatedFilm[] => {
   const ratedFilms: RatedFilm[] = [];
 
   for (const entry of ratingsData) {
     const date = parseLetterboxdDate(entry["Date"] ?? entry["Watched Date"]);
-    if (!date || date.getFullYear() !== 2025) continue;
+    if (!date || date.getFullYear() !== 2026) continue;
 
     // Prefer 0–5 rating; fall back to 10-based if present
     let ratingNum: number | null = null;
@@ -84,10 +84,10 @@ const dedupeByTitle = (films: RatedFilm[]): RatedFilm[] => {
   return Array.from(map.values());
 };
 
-const extractRatedFilmsFor2025Releases = (ratingsData: any[]): RatedFilm[] => {
-  // Start from the 2025 diary/ratings entries, then keep only films whose release year is 2025
-  const base = extractRatedFilmsFor2025(ratingsData);
-  return base.filter((film) => film.year === 2025);
+const extractRatedFilmsFor2026Releases = (ratingsData: any[]): RatedFilm[] => {
+  // Start from the 2026 diary/ratings entries, then keep only films whose release year is 2026
+  const base = extractRatedFilmsFor2026(ratingsData);
+  return base.filter((film) => film.year === 2026);
 };
 
 const keyFor = (f: RatedFilm) => `${f.title}__${f.year ?? "unknown"}__${f.rating}`;
@@ -165,7 +165,7 @@ const getDiaryOrRatingsData = (): any[] | null => {
   }
 };
 
-export const useTopAndBottomRatedFilms2025 = () => {
+export const useTopAndBottomRatedFilms2026 = () => {
   const [topFilms, setTopFilms] = useState<RatedFilmWithPoster[] | null>(null);
   const [bottomFilms, setBottomFilms] = useState<RatedFilmWithPoster[] | null>(null);
 
@@ -173,15 +173,15 @@ export const useTopAndBottomRatedFilms2025 = () => {
     const load = async () => {
       const data = getDiaryOrRatingsData();
       if (!data) {
-        setTopFilms(null);
-        setBottomFilms(null);
+        setTopFilms([]);
+        setBottomFilms([]);
         return;
       }
 
-      const ratedFilms = dedupeByTitle(extractRatedFilmsFor2025(data));
+      const ratedFilms = dedupeByTitle(extractRatedFilmsFor2026(data));
       if (ratedFilms.length === 0) {
-        setTopFilms(null);
-        setBottomFilms(null);
+        setTopFilms([]);
+        setBottomFilms([]);
         return;
       }
 
@@ -208,7 +208,7 @@ export const useTopAndBottomRatedFilms2025 = () => {
   return { topFilms, bottomFilms };
 };
 
-export const useTopAndBottomRatedFilms2025Releases = () => {
+export const useTopAndBottomRatedFilms2026Releases = () => {
   const [topFilms, setTopFilms] = useState<RatedFilmWithPoster[] | null>(null);
   const [bottomFilms, setBottomFilms] = useState<RatedFilmWithPoster[] | null>(null);
 
@@ -216,15 +216,15 @@ export const useTopAndBottomRatedFilms2025Releases = () => {
     const load = async () => {
       const data = getDiaryOrRatingsData();
       if (!data) {
-        setTopFilms(null);
-        setBottomFilms(null);
+        setTopFilms([]);
+        setBottomFilms([]);
         return;
       }
 
-      const ratedFilms = dedupeByTitle(extractRatedFilmsFor2025Releases(data));
+      const ratedFilms = dedupeByTitle(extractRatedFilmsFor2026Releases(data));
       if (ratedFilms.length === 0) {
-        setTopFilms(null);
-        setBottomFilms(null);
+        setTopFilms([]);
+        setBottomFilms([]);
         return;
       }
 

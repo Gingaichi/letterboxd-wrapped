@@ -2,10 +2,13 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useChapterReady } from "@/lib/chapterReady";
 
 export default function ComfortZonePage() {
   const [comfortDecade, setComfortDecade] = useState<string | null>(null);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [settled, setSettled] = useState(false);
+  useChapterReady("era", settled);
 
   const parseLetterboxdDate = (dateStr: string) => {
     if (!dateStr) return null;
@@ -22,6 +25,7 @@ export default function ComfortZonePage() {
   };
 
   useEffect(() => {
+    try {
     const stored = localStorage.getItem("watchedData");
     if (!stored) {
       setComfortDecade(null);
@@ -30,18 +34,18 @@ export default function ComfortZonePage() {
 
     const watchedData = JSON.parse(stored) as any[];
 
-    const films2025 = watchedData.filter((entry) => {
+    const films2026 = watchedData.filter((entry) => {
       const date = parseLetterboxdDate(entry["Date"]);
-      return date?.getFullYear() === 2025;
+      return date?.getFullYear() === 2026;
     });
 
     const decadeCounts: Record<number, number> = {};
 
-    for (const entry of films2025) {
+    for (const entry of films2026) {
       const rawYear = entry["Year"] ?? entry["Film Year"] ?? entry["Release Year"];
       const yearNum = typeof rawYear === "string" ? parseInt(rawYear, 10) : Number(rawYear);
 
-      if (!isNaN(yearNum) && yearNum > 1800 && yearNum <= 2025) {
+      if (!isNaN(yearNum) && yearNum > 1800 && yearNum <= 2026) {
         const decadeStart = Math.floor(yearNum / 10) * 10; // e.g. 2003 -> 2000
         decadeCounts[decadeStart] = (decadeCounts[decadeStart] || 0) + 1;
       }
@@ -68,6 +72,11 @@ export default function ComfortZonePage() {
 
     const label = `${bestDecade}s`;
     setComfortDecade(label);
+    } catch {
+      setComfortDecade(null);
+    } finally {
+      setSettled(true);
+    }
   }, []);
 
   useEffect(() => {
@@ -115,7 +124,7 @@ export default function ComfortZonePage() {
         {/* Poster-style card */}
         <div className="relative w-full max-w-md bg-white text-black rounded-3xl border border-black/10 shadow-[0_20px_60px_rgba(0,0,0,0.55)] px-8 py-10 sm:px-10 sm:py-12">
           <p className="text-xs sm:text-sm uppercase tracking-[0.25em] text-gray-500 mb-6 text-center">
-            Most Watched Era · 2025
+            Most Watched Era · 2026
           </p>
 
           <div className="text-center space-y-3 sm:space-y-4">
@@ -128,7 +137,7 @@ export default function ComfortZonePage() {
             </div>
 
             <p className="text-xs sm:text-sm text-gray-600 mt-2">
-              Based on which decade you watched the most films from in 2025.
+              Based on which decade you watched the most films from in 2026.
             </p>
           </div>
         </div>

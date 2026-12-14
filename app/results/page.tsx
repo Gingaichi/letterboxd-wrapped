@@ -4,11 +4,13 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import FilmsWatchedCard from "@/components/Results/FilmsWatchedCard";
 import RoastCard from "@/components/Results/RoastCard";
+import { signalChapterReady } from "@/lib/chapterReady";
 
 export default function ResultsPage() {
   const [totalFilms, setTotalFilms] = useState(0);
   const [showIntro, setShowIntro] = useState(true);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [introReady, setIntroReady] = useState(false);
 
   const parseLetterboxdDate = (dateStr: string) => {
     if (!dateStr) return null;
@@ -33,21 +35,18 @@ export default function ResultsPage() {
     if (storedDiary || storedWatchedFallback) {
       const raw = JSON.parse(storedDiary ?? storedWatchedFallback!) as any[];
 
-      const films2025 = raw.filter((entry) => {
+      const films2026 = raw.filter((entry) => {
         const date = parseLetterboxdDate(
           entry["Date"] ?? entry["Diary Date"] ?? entry["Watched Date"]
         );
-        return date?.getFullYear() === 2025;
+        return date?.getFullYear() === 2026;
       });
 
-      filmsCount = films2025.length;
+      filmsCount = films2026.length;
       setTotalFilms(filmsCount);
     }
 
-    const timer = setTimeout(() => {
-      setShowIntro(false);
-      setIsLoaded(true);
-    }, 5000);
+    const timer = setTimeout(() => setIntroReady(true), 1800);
 
     return () => clearTimeout(timer);
   }, []);
@@ -60,7 +59,7 @@ export default function ResultsPage() {
       headline = "In a year of cinema...";
       subline = "you let the credits roll without pressing play once.";
     } else if (totalFilms > 0 && totalFilms <= 10) {
-      headline = `${totalFilms} film${totalFilms === 1 ? "" : "s"} in 2025.`;
+      headline = `${totalFilms} film${totalFilms === 1 ? "" : "s"} in 2026.`;
       subline = "A quiet year at the movies — but every frame still counts.";
     } else if (totalFilms > 10 && totalFilms <= 50) {
       headline = `${totalFilms} films watched.`;
@@ -76,7 +75,7 @@ export default function ResultsPage() {
     return (
       <div className="relative max-w-3xl w-full text-center space-y-6 sm:space-y-8">
         <p className="uppercase tracking-[0.4em] text-xs sm:text-sm text-white/60 animate-[fadeIn_800ms_ease-out_forwards]">
-          Letterboxd · 2025
+          Letterboxd · 2026
         </p>
 
         <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-tight opacity-0 animate-[riseIn_900ms_ease-out_150ms_forwards]">
@@ -91,6 +90,20 @@ export default function ResultsPage() {
           The projector hums. The lights dim.{" "}
           <span className="inline-block animate-pulse">Your year on film is about to begin.</span>
         </p>
+
+        <button
+          type="button"
+          onClick={() => {
+            setShowIntro(false);
+            setIsLoaded(true);
+            signalChapterReady("films");
+          }}
+          className={`rounded-full border px-6 py-3 text-xs font-semibold uppercase tracking-[0.18em] transition-opacity duration-500 ${
+            introReady ? "opacity-100" : "pointer-events-none opacity-0"
+          }`}
+        >
+          Let&apos;s begin
+        </button>
       </div>
     );
   };
@@ -176,7 +189,7 @@ export default function ResultsPage() {
 
       <div className="hidden sm:flex absolute inset-y-0 right-0 items-center pr-4 sm:pr-6">
         <Link
-          href="/age"
+          href="/directors"
           className="group inline-flex items-center justify-center"
         >
           <span className="relative inline-flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-full border border-white/60 bg-white/10 group-hover:bg-white group-hover:text-black transition">
@@ -188,11 +201,11 @@ export default function ResultsPage() {
       </div>
 
       <div
-        className={`max-w-2xl w-full text-center space-y-6 sm:space-y-8 md:space-y-12 transform transition-all duration-700 ease-out ${
+        className={`max-w-2xl w-full text-center space-y-4 sm:space-y-8 md:space-y-12 transform transition-all duration-700 ease-out ${
           isLoaded ? "opacity-100 translate-y-0 scale-100" : "opacity-0 translate-y-4 scale-95"
         }`}
       >
-        <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-2 sm:mb-4">Your 2025 Wrapped</h1>
+        <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-2 sm:mb-4">Your 2026 Wrapped</h1>
         <p className="text-white text-sm sm:text-base">Here's what your Letterboxd year looks like</p>
 
         <div className="w-16 sm:w-20 h-[2px] bg-white mx-auto opacity-40" />
@@ -205,7 +218,7 @@ export default function ResultsPage() {
       {/* Mobile next button at bottom */}
       <div className="sm:hidden absolute bottom-6 inset-x-0 flex justify-center">
         <Link
-          href="/age"
+          href="/directors"
           className="inline-flex items-center gap-2 rounded-full bg-white text-[#ff8000] px-6 py-3 text-sm font-semibold shadow-[0_10px_30px_rgba(0,0,0,0.4)] active:translate-y-px transition-transform"
         >
           <span>Next</span>

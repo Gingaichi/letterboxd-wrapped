@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { gsap } from "gsap";
-import { useTopAndBottomRatedFilms2025 } from "@/lib/useTopAndBottomRatedFilms2025";
+import { useTopAndBottomRatedFilms2026 } from "@/lib/useTopAndBottomRatedFilms2026";
 import type { CinemaStats, WatchedMovie } from "@/lib/cinemaStats";
 import { calculateMostWatchedPeople } from "@/lib/cinemaStats";
+import { useChapterReady } from "@/lib/chapterReady";
 
 type PersonLabelProps = {
   label: string;
@@ -78,15 +79,16 @@ const PersonLabel = ({ label, person }: PersonLabelProps) => {
 export default function SummaryTicketPage() {
   const [totalFilms, setTotalFilms] = useState<number | null>(null);
   const [cinemaStats, setCinemaStats] = useState<CinemaStats | null>(null);
-  const [loadingPeople, setLoadingPeople] = useState(true);
+  const [peopleReady, setPeopleReady] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
   const [introHidden, setIntroHidden] = useState(false);
 
   const introRef = useRef<HTMLDivElement | null>(null);
   const ticketRef = useRef<HTMLDivElement | null>(null);
 
-  const { topFilms, bottomFilms } = useTopAndBottomRatedFilms2025();
+  const { topFilms, bottomFilms } = useTopAndBottomRatedFilms2026();
   const theme = getTicketTheme(totalFilms);
+  useChapterReady("ticket", introHidden && peopleReady && topFilms !== null);
 
   useEffect(() => {
     setIsLoaded(true);
@@ -139,13 +141,13 @@ export default function SummaryTicketPage() {
 
     try {
       const raw = JSON.parse(storedDiary ?? storedWatchedFallback!) as any[];
-      const films2025 = raw.filter((entry) => {
+      const films2026 = raw.filter((entry) => {
         const date = parseLetterboxdDate(
           entry["Date"] ?? entry["Diary Date"] ?? entry["Watched Date"]
         );
-        return date?.getFullYear() === 2025;
+        return date?.getFullYear() === 2026;
       });
-      setTotalFilms(films2025.length);
+      setTotalFilms(films2026.length);
     } catch {
       setTotalFilms(null);
     }
@@ -167,13 +169,13 @@ export default function SummaryTicketPage() {
         }
 
         const raw = JSON.parse(storedDiary ?? storedWatchedFallback!) as any[];
-        const movies2025: WatchedMovie[] = [];
+        const movies2026: WatchedMovie[] = [];
 
         for (const entry of raw) {
           const date = parseLetterboxdDate(
             entry["Date"] ?? entry["Diary Date"] ?? entry["Watched Date"]
           );
-          if (!date || date.getFullYear() !== 2025) continue;
+          if (!date || date.getFullYear() !== 2026) continue;
 
           const titleRaw =
             entry["Name"] ??
@@ -196,23 +198,23 @@ export default function SummaryTicketPage() {
 
           if (!title || !Number.isFinite(year)) continue;
 
-          movies2025.push({
+          movies2026.push({
             title,
             year,
           });
         }
 
-        if (movies2025.length === 0) {
+        if (movies2026.length === 0) {
           setCinemaStats(null);
           return;
         }
 
-        const stats = await calculateMostWatchedPeople(movies2025);
+        const stats = await calculateMostWatchedPeople(movies2026);
         setCinemaStats(stats);
       } catch {
         setCinemaStats(null);
       } finally {
-        setLoadingPeople(false);
+        setPeopleReady(true);
       }
     };
 
@@ -256,6 +258,16 @@ export default function SummaryTicketPage() {
         </Link>
       </div>
 
+      <div className="hidden sm:flex absolute inset-y-0 right-0 items-center pr-4 sm:pr-6">
+        <Link href="/end" className="group inline-flex items-center justify-center">
+          <span className="relative inline-flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-full border border-white/60 bg-white/10 group-hover:bg-white group-hover:text-[#020617] transition">
+            <span className="translate-x-0 group-hover:translate-x-1 transition-transform text-lg">
+              &rarr;
+            </span>
+          </span>
+        </Link>
+      </div>
+
       <div
         ref={ticketRef}
         className={`max-w-5xl w-full pb-24 sm:pb-0 transform transition-all duration-700 ease-out ${
@@ -263,7 +275,7 @@ export default function SummaryTicketPage() {
         }`}
       >
         <div
-          className="relative text-black rounded-[28px] border border-black/10 shadow-[0_20px_60px_rgba(0,0,0,0.7)] overflow-hidden"
+          className="year-ticket relative text-black rounded-[28px] border border-black/10 shadow-[0_20px_60px_rgba(0,0,0,0.7)] overflow-hidden"
           style={{ backgroundColor: theme.paper }}
         >
           {/* Perforated edge */}
@@ -283,7 +295,7 @@ export default function SummaryTicketPage() {
               <div className="flex items-baseline justify-between gap-3 sm:gap-4">
                 <div>
                   <p className="text-[0.6rem] sm:text-xs uppercase tracking-[0.28em] sm:tracking-[0.35em] text-gray-500">
-                    Letterboxd · 2025
+                    Letterboxd · 2026
                   </p>
                   <h1 className="mt-1.5 sm:mt-2 text-lg sm:text-3xl md:text-4xl font-bold tracking-widest sm:tracking-[0.12em] uppercase">
                     Year-End Ticket
@@ -314,11 +326,6 @@ export default function SummaryTicketPage() {
                   label="Favourite Actress"
                   person={cinemaStats?.topActress ?? null}
                 />
-                {loadingPeople && (
-                  <p className="text-[0.7rem] sm:text-xs text-gray-500">
-                    Crunching your cinematic entourage...
-                  </p>
-                )}
               </div>
 
               <div className="h-px w-full bg-linear-to-r from-transparent via-black/15 to-transparent" />
@@ -330,7 +337,7 @@ export default function SummaryTicketPage() {
                   </p>
                   {favouriteMovies.length === 0 ? (
                     <p className="text-xs sm:text-sm text-gray-600">
-                      No rated films from 2025 found.
+                      No rated films from 2026 found.
                     </p>
                   ) : (
                     <>
@@ -372,7 +379,7 @@ export default function SummaryTicketPage() {
                   </p>
                   {leastFavouriteMovies.length === 0 ? (
                     <p className="text-xs sm:text-sm text-gray-600">
-                      No rated films from 2025 found.
+                      No rated films from 2026 found.
                     </p>
                   ) : (
                     <>
@@ -412,7 +419,7 @@ export default function SummaryTicketPage() {
 
             {/* Right: favourite film with poster */}
             <div
-              className="w-40 sm:w-72 lg:w-80 px-3 sm:px-7 py-5 sm:py-8 flex flex-col justify-between text-white"
+              className="year-ticket-side flex w-40 flex-col justify-between px-3 py-5 text-white sm:w-72 sm:px-7 sm:py-8 lg:w-80"
               style={{ backgroundColor: theme.panel }}
             >
               <div>
@@ -444,14 +451,14 @@ export default function SummaryTicketPage() {
                   </>
                 ) : (
                   <p className="text-xs sm:text-sm text-gray-200/80">
-                    We couldn&apos;t find a favourite movie from your 2025 ratings.
+                    We couldn&apos;t find a favourite movie from your 2026 ratings.
                   </p>
                 )}
               </div>
 
               <div className="mt-4 sm:mt-6 border-t border-white/10 pt-3 sm:pt-4 text-[0.6rem] sm:text-xs text-gray-200/70 flex items-center justify-between">
                 <span className="tracking-[0.22em] uppercase">
-                  Admit One · 2025
+                  Admit One · 2026
                 </span>
                 <span className="font-mono text-[0.6rem]">
                   LBX-WRAPPED
@@ -472,10 +479,10 @@ export default function SummaryTicketPage() {
           <span>Previous</span>
         </Link>
         <Link
-          href="/results"
+          href="/end"
           className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-white text-[#020617] px-4 py-3 text-xs font-semibold shadow-[0_10px_30px_rgba(0,0,0,0.7)] active:translate-y-px transition-transform"
         >
-          <span>Home</span>
+          <span>Next</span>
           <span className="text-base">&rarr;</span>
         </Link>
       </div>

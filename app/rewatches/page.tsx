@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { LetterboxLoader } from "@/components/LetterboxLoader";
+import { useChapterReady } from "@/lib/chapterReady";
 import type { WatchedMovie } from "@/lib/cinemaStats";
 import { calculateMostRewatchedMovies, type MostRewatchedMovie } from "@/lib/rewatches";
 import { searchMovieWithPoster } from "@/lib/tmdb";
@@ -47,6 +49,7 @@ export default function RewatchesPage() {
   const [topRewatches, setTopRewatches] = useState<MostRewatchedMovieWithPoster[] | null>(null);
   const [maxCount, setMaxCount] = useState<number>(0);
   const [loading, setLoading] = useState(true);
+  useChapterReady("rewatches", !loading);
 
   useEffect(() => {
     const load = async () => {
@@ -61,11 +64,11 @@ export default function RewatchesPage() {
         }
 
         const raw = JSON.parse(stored) as any[];
-        const movies2025: WatchedMovie[] = [];
+        const movies2026: WatchedMovie[] = [];
 
         for (const entry of raw) {
           const date = parseLetterboxdDate(entry["Date"] ?? entry["Watched Date"]);
-          if (!date || date.getFullYear() !== 2025) continue;
+          if (!date || date.getFullYear() !== 2026) continue;
 
           const titleRaw =
             entry["Name"] ??
@@ -84,16 +87,16 @@ export default function RewatchesPage() {
 
           if (!title || !Number.isFinite(year)) continue;
 
-          movies2025.push({ title, year });
+          movies2026.push({ title, year });
         }
 
-        if (movies2025.length === 0) {
+        if (movies2026.length === 0) {
           setTopRewatches(null);
           setMaxCount(0);
           return;
         }
 
-        const mostRewatched = calculateMostRewatchedMovies(movies2025);
+        const mostRewatched = calculateMostRewatchedMovies(movies2026);
         if (mostRewatched.length === 0) {
           setTopRewatches(null);
           setMaxCount(1);
@@ -157,11 +160,7 @@ export default function RewatchesPage() {
           Your Unhealthy Obsession
         </h1>
 
-        {loading && (
-          <p className="text-gray-400 text-sm sm:text-base animate-pulse">
-            Investigating your most rewatched chaos...
-          </p>
-        )}
+        {loading && <LetterboxLoader label="Investigating your most rewatched chaos..." />}
 
         {!loading && !hasRewatches && (
           <div className="space-y-4">
@@ -182,35 +181,35 @@ export default function RewatchesPage() {
             </p>
             <p className="text-xs sm:text-sm text-gray-400">{comment}</p>
 
-            <div className="flex flex-wrap justify-center gap-6">
+            <div className="flex flex-wrap justify-center gap-4 sm:gap-6">
               {topRewatches.map((movie) => (
                 <div
                   key={`${movie.title}-${movie.year}`}
-                  className="bg-neutral-900 rounded-3xl border border-white/10 shadow-[0_18px_50px_rgba(0,0,0,0.7)] px-6 py-7 sm:px-7 sm:py-8 flex flex-col items-center text-center w-full max-w-sm"
+                  className="flex w-[76%] max-w-[15.5rem] flex-col items-center rounded-2xl border border-white/10 bg-neutral-900 px-3 py-4 text-center shadow-[0_8px_18px_rgba(0,0,0,0.45)] sm:w-full sm:max-w-sm sm:rounded-3xl sm:px-7 sm:py-8 sm:shadow-[0_18px_50px_rgba(0,0,0,0.7)]"
                 >
                   <div>
-                    <div className="mb-4 w-full overflow-hidden rounded-2xl bg-neutral-800 flex items-center justify-center">
+                    <div className="mb-2 flex w-full items-center justify-center overflow-hidden rounded-xl sm:mb-4 sm:rounded-2xl">
                       {movie.posterUrl ? (
                         <img
                           src={movie.posterUrl}
                           alt={movie.title}
-                          className="w-full h-80 sm:h-96 object-contain"
+                          className="h-48 w-full object-contain sm:h-96"
                         />
                       ) : (
-                        <div className="h-56 flex items-center justify-center text-gray-500 text-xs sm:text-sm">
+                        <div className="flex h-36 items-center justify-center text-[0.65rem] text-gray-500 sm:h-56 sm:text-sm">
                           Poster not available
                         </div>
                       )}
                     </div>
-                    <p className="text-[0.65rem] sm:text-xs uppercase tracking-[0.22em] text-gray-400 mb-3">
+                    <p className="mb-2 text-[0.6rem] uppercase tracking-[0.18em] text-gray-400 sm:mb-3 sm:text-xs sm:tracking-[0.22em]">
                       Most Rewatched
                     </p>
-                    <h2 className="text-xl sm:text-2xl font-semibold mb-1">{movie.title}</h2>
-                    <p className="text-xs sm:text-sm text-gray-400 mb-3">
+                    <h2 className="mb-1 text-base font-semibold sm:text-2xl">{movie.title}</h2>
+                    <p className="mb-2 text-[0.65rem] text-gray-400 sm:mb-3 sm:text-sm">
                       {movie.year || "Year unknown"}
                     </p>
                   </div>
-                  <p className="text-sm sm:text-base text-gray-200">
+                  <p className="text-xs text-gray-200 sm:text-base">
                     You rewatched it{" "}
                     <span className="font-semibold">
                       {movie.count} {movie.count === 1 ? "time" : "times"}

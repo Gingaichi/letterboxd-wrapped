@@ -19,8 +19,97 @@
   }
 }
 
+html {
+  scroll-snap-type: y proximity;
+  scrollbar-width: none;
+  overflow-x: clip;
+  overscroll-behavior-x: none;
+}
+
+* {
+  scrollbar-width: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+  overflow-x: clip;
+  scrollbar-width: none;
+}
+
+.doodle {
+  font-family: var(--font-doodle), "Comic Sans MS", cursive;
+  line-height: 0.85;
+  letter-spacing: 0.01em;
+}
+
+.marker {
+  font-family: var(--font-marker), "Comic Sans MS", cursive;
+}
+
+.paper-grain {
+  background-image:
+    radial-gradient(rgba(20, 16, 12, 0.08) 0.7px, transparent 0.7px),
+    radial-gradient(rgba(20, 16, 12, 0.05) 0.6px, transparent 0.6px);
+  background-size: 3px 3px, 7px 7px;
+  background-position: 0 0, 1px 2px;
+}
+
+.story-scroll {
+  background: #000;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.story-beat {
+  width: 100%;
+  max-width: 100%;
+  min-height: 100dvh;
+  scroll-snap-align: start;
+  scroll-snap-stop: normal;
+  overscroll-behavior-x: none;
+}
+
+.story-beat-body {
+  min-height: 100dvh;
+  animation: storyArrive 700ms ease-out both;
+}
+
+.story-scroll a[href] {
+  display: none !important;
+}
+
+.story-scroll a.dev-follow[href] {
+  display: inline !important;
+}
+
+.story-scroll main {
+  min-height: 100dvh;
+  overflow: visible !important;
+}
+
+@keyframes storyArrive {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.hatch {
+  background-image: repeating-linear-gradient(
+    -18deg,
+    transparent 0 3px,
+    rgba(20, 16, 12, 0.55) 3px 4.2px
+  );
 }

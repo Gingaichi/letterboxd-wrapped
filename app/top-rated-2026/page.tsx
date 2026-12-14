@@ -2,12 +2,15 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { LetterboxLoader } from "@/components/LetterboxLoader";
 import { RatedFilmsSection } from "@/components/Results/RatedFilmsSection";
-import { useTopAndBottomRatedFilms2025Releases } from "@/lib/useTopAndBottomRatedFilms2025";
+import { useChapterReady } from "@/lib/chapterReady";
+import { useTopAndBottomRatedFilms2026Releases } from "@/lib/useTopAndBottomRatedFilms2026";
 
-export default function TopRated2025ReleasesPage() {
+export default function TopRated2026ReleasesPage() {
   const [isLoaded, setIsLoaded] = useState(false);
-  const { topFilms, bottomFilms } = useTopAndBottomRatedFilms2025Releases();
+  const { topFilms, bottomFilms } = useTopAndBottomRatedFilms2026Releases();
+  useChapterReady("releases", topFilms !== null && bottomFilms !== null);
 
   useEffect(() => {
     setIsLoaded(true);
@@ -48,41 +51,38 @@ export default function TopRated2025ReleasesPage() {
         }`}
       >
         <h1 className="mb-4 text-center text-3xl sm:text-4xl md:text-5xl font-bold tracking-[0.18em] uppercase">
-          Your 2025 Releases
+          Your 2026 Releases
         </h1>
         <p className="mb-10 text-center text-sm sm:text-base text-gray-300">
-          Your highest and lowest rated films that were released in 2025.
+          Your highest and lowest rated films that were released in 2026.
         </p>
 
-        {(!topFilms || topFilms.length === 0) && (!bottomFilms || bottomFilms.length === 0) && (
-          <p className="text-gray-500 text-sm sm:text-base text-center">
-            loading...
-          </p>
-        )}
+        {topFilms === null && bottomFilms === null && <LetterboxLoader />}
 
-        {/* Mobile: show top 4 and bottom 4 */}
-        <div className="sm:hidden w-full space-y-8">
+        <div className="sm:hidden w-full space-y-5">
           <RatedFilmsSection
-            title="Highest Rated · 2025 Releases"
-            films={(topFilms ?? []).slice(0, 4)}
+            title="Highest Rated · 2026 Releases"
+            films={topFilms ?? []}
             variant="top"
+            row
           />
           <RatedFilmsSection
-            title="Lowest Rated · 2025 Releases"
-            films={(bottomFilms ?? []).slice(0, 4)}
+            title="Lowest Rated · 2026 Releases"
+            films={bottomFilms ?? []}
             variant="bottom"
+            row
           />
         </div>
 
         {/* Desktop/Tablet: show full top & bottom sets */}
         <div className="hidden sm:block w-full space-y-8">
           <RatedFilmsSection
-            title="Highest Rated · 2025 Releases"
+            title="Highest Rated · 2026 Releases"
             films={topFilms ?? []}
             variant="top"
           />
           <RatedFilmsSection
-            title="Lowest Rated · 2025 Releases"
+            title="Lowest Rated · 2026 Releases"
             films={bottomFilms ?? []}
             variant="bottom"
           />

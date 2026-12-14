@@ -2,11 +2,14 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useChapterReady } from "@/lib/chapterReady";
 
 export default function CinemaAgePage() {
   const [cinemaAge, setCinemaAge] = useState<number | null>(null);
   const [revealed, setRevealed] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [settled, setSettled] = useState(false);
+  useChapterReady("age", settled);
 
   const parseLetterboxdDate = (dateStr: string) => {
     if (!dateStr) return null;
@@ -23,6 +26,7 @@ export default function CinemaAgePage() {
   };
 
   useEffect(() => {
+    try {
     const stored = localStorage.getItem("watchedData");
     if (!stored) {
       setCinemaAge(null);
@@ -31,17 +35,17 @@ export default function CinemaAgePage() {
 
     const watchedData = JSON.parse(stored) as any[];
 
-    const films2025 = watchedData.filter((entry) => {
+    const films2026 = watchedData.filter((entry) => {
       const date = parseLetterboxdDate(entry["Date"]);
-      return date?.getFullYear() === 2025;
+      return date?.getFullYear() === 2026;
     });
 
     const years: number[] = [];
 
-    for (const entry of films2025) {
+    for (const entry of films2026) {
       const rawYear = entry["Year"] ?? entry["Film Year"] ?? entry["Release Year"];
       const yearNum = typeof rawYear === "string" ? parseInt(rawYear, 10) : Number(rawYear);
-      if (!isNaN(yearNum) && yearNum > 1800 && yearNum <= 2025) {
+      if (!isNaN(yearNum) && yearNum > 1800 && yearNum <= 2026) {
         years.push(yearNum);
       }
     }
@@ -52,9 +56,14 @@ export default function CinemaAgePage() {
     }
 
     const oldestYear = Math.min(...years);
-    const age = 2025 - oldestYear;
+    const age = 2026 - oldestYear;
 
     setCinemaAge(Math.max(0, Math.round(age)));
+    } catch {
+      setCinemaAge(null);
+    } finally {
+      setSettled(true);
+    }
   }, []);
 
   useEffect(() => {
@@ -63,7 +72,7 @@ export default function CinemaAgePage() {
 
   const ageComment = (() => {
     if (cinemaAge === null) {
-      return "We couldn’t quite pin down your cinematic timeline for 2025.";
+      return "We couldn’t quite pin down your cinematic timeline for 2026.";
     }
 
     if (cinemaAge <= 10) {
@@ -104,7 +113,7 @@ export default function CinemaAgePage() {
       {/* Navigation arrows (desktop/tablet) */}
       <div className="hidden sm:flex absolute inset-y-0 left-0 items-center pl-4 sm:pl-6">
         <Link
-          href="/results"
+          href="/badges"
           className="group inline-flex items-center justify-center"
         >
           <span className="relative inline-flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-full border border-black/60 bg-black/10 group-hover:bg-black group-hover:text-[#00e054] transition">
@@ -164,7 +173,7 @@ export default function CinemaAgePage() {
                     Click to reveal your age in cinema
                   </p>
                   <p className="text-xs sm:text-sm text-gray-600 max-w-xs">
-                    Based on the era of movies you watched the most in 2025.
+                    Based on the era of movies you watched the most in 2026.
                   </p>
                   <span className="mt-2 inline-flex items-center gap-2 rounded-full border border-gray-300 bg-gray-100 px-4 py-2 text-[0.7rem] sm:text-xs font-semibold tracking-[0.18em] uppercase text-gray-700 group-hover:bg-black group-hover:text-white transition-colors">
                     Click me to reveal your age
@@ -206,7 +215,7 @@ export default function CinemaAgePage() {
       {/* Mobile prev/next buttons at bottom */}
       <div className="sm:hidden absolute bottom-6 inset-x-0 px-4 flex items-center justify-between gap-3">
         <Link
-          href="/results"
+          href="/badges"
           className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-black/20 bg-black/5 text-black px-4 py-3 text-xs font-semibold shadow-[0_8px_20px_rgba(0,0,0,0.25)] active:translate-y-px transition-transform"
         >
           <span className="text-base">&larr;</span>
